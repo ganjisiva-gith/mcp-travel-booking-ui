@@ -1,0 +1,47 @@
+[
+  {
+    "hotel_id": "H101",
+    "name": "Taj Lands End",
+    "city": "BOM",
+    "rating": 4.7,
+    "price_per_night_usd": 180,
+    "rooms_available": 6,
+    "amenities": ["Sea View", "Pool", "Spa", "Free WiFi"]
+  },
+  {
+    "hotel_id": "H102",
+    "name": "The Orchid Hotel",
+    "city": "BOM",
+    "rating": 4.3,
+    "price_per_night_usd": 95,
+    "rooms_available": 15,
+    "amenities": ["Eco-friendly", "Free WiFi", "Gym"]
+  },
+  {
+    "hotel_id": "H103",
+    "name": "ITC Maratha",
+    "city": "BOM",
+    "rating": 4.6,
+    "price_per_night_usd": 160,
+    "rooms_available": 9,
+    "amenities": ["Pool", "Free Breakfast", "Airport Shuttle"]
+  },
+  {
+    "hotel_id": "H201",
+    "name": "The Ritz-Carlton",
+    "city": "LAX",
+    "rating": 4.8,
+    "price_per_night_usd": 320,
+    "rooms_available": 4,
+    "amenities": ["Beach Access", "Spa", "Fine Dining"]
+  },
+  {
+    "hotel_id": "H202",
+    "name": "Hotel Angeleno",
+    "city": "LAX",
+    "rating": 4.2,
+    "price_per_night_usd": 140,
+    "rooms_available": 11,
+    "amenities": ["City View", "Free WiFi", "Rooftop Bar"]
+  }
+]

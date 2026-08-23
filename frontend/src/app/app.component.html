@@ -1,0 +1,197 @@
+<div class="app-shell">
+  <header class="app-header">
+    <h1>✈️ Trip Booker</h1>
+    <p class="subtitle">Flights &amp; hotels, booked together — powered by MCP agents</p>
+  </header>
+
+  <!-- Step indicator -->
+  <ol class="steps">
+    <li [class.active]="step==='search'" [class.done]="['flights','hotels','confirm','done'].includes(step)">1. Search</li>
+    <li [class.active]="step==='flights'" [class.done]="['hotels','confirm','done'].includes(step)">2. Flight</li>
+    <li [class.active]="step==='hotels'" [class.done]="['confirm','done'].includes(step)">3. Hotel</li>
+    <li [class.active]="step==='confirm' || step==='done'">4. Confirm &amp; Email</li>
+  </ol>
+
+  <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- STEP 1: Trip search -->
+  <section class="card" *ngIf="step==='search'">
+    <h2>Plan your trip</h2>
+    <div class="form-grid">
+      <label>
+        From
+        <select [(ngModel)]="origin" (ngModelChange)="onOriginChange()">
+          <option value="" disabled>Select origin city</option>
+          <option *ngFor="let c of cities" [value]="c.code">{{ c.name }} ({{ c.code }})</option>
+        </select>
+      </label>
+
+      <label>
+        To
+        <select [(ngModel)]="destination" (ngModelChange)="onDestinationChange()" [disabled]="!origin">
+          <option value="" disabled>Select destination city</option>
+          <option *ngFor="let code of possibleDestinations" [value]="code">{{ cityName(code) }} ({{ code }})</option>
+        </select>
+      </label>
+
+      <label>
+        Travel date
+        <select [(ngModel)]="travelDate" [disabled]="!destination">
+          <option value="" disabled>Select date</option>
+          <option *ngFor="let d of possibleDates" [value]="d">{{ d }}</option>
+        </select>
+      </label>
+
+      <label>
+        Nights at destination
+        <input type="number" min="1" max="14" [(ngModel)]="nights" />
+      </label>
+
+      <label>
+        Traveler name
+        <input type="text" [(ngModel)]="travelerName" placeholder="e.g. Priya Sharma" />
+      </label>
+
+      <label>
+        Email for confirmation
+        <input type="email" [(ngModel)]="email" placeholder="you@example.com" />
+      </label>
+    </div>
+
+    <button class="btn primary" [disabled]="!canSearchFlights || loading" (click)="searchFlights()">
+      {{ loading ? 'Searching…' : 'Search Flights' }}
+    </button>
+  </section>
+
+  <!-- STEP 2: Flight selection -->
+  <section class="card" *ngIf="step==='flights'">
+    <div class="card-header-row">
+      <h2>Choose a flight — {{ cityName(origin) }} → {{ cityName(destination) }} on {{ travelDate }}</h2>
+      <button class="btn text" (click)="startOver()">← Change search</button>
+    </div>
+
+    <div class="flight-list" *ngIf="flights.length; else noFlights">
+      <div
+        class="option-card"
+        *ngFor="let f of flights"
+        [class.selected]="selectedFlight?.flight_id === f.flight_id"
+        (click)="selectFlight(f)"
+      >
+        <div class="option-main">
+          <div class="option-title">{{ f.airline }} · {{ f.flight_id }}</div>
+          <div class="option-sub">{{ f.origin }} {{ f.departure_time }} → {{ f.destination }} {{ f.arrival_time }}</div>
+          <div class="option-tags">
+            <span class="tag">{{ f.seats_available }} seats left</span>
+          </div>
+        </div>
+        <div class="option-price">
+          <div class="price">${{ f.price_usd }}</div>
+          <div class="radio-dot" [class.checked]="selectedFlight?.flight_id === f.flight_id"></div>
+        </div>
+      </div>
+    </div>
+    <ng-template #noFlights><p>No flights available for this route/date.</p></ng-template>
+
+    <button class="btn primary" [disabled]="!selectedFlight || loading" (click)="confirmFlightBooking()">
+      {{ loading ? 'Booking…' : 'Book this flight' }}
+    </button>
+  </section>
+
+  <!-- STEP 3: Hotel selection -->
+  <section class="card" *ngIf="step==='hotels'">
+    <div class="card-header-row">
+      <h2>Choose a hotel in {{ cityName(flightConfirmation?.destination || '') }}</h2>
+      <button class="btn text" (click)="backToFlights()">← Change flight</button>
+    </div>
+
+    <div class="flight-confirmed-banner" *ngIf="flightConfirmation">
+      ✅ Flight booked — {{ flightConfirmation.airline }} {{ flightConfirmation.flight_id }},
+      confirmation <b>{{ flightConfirmation.confirmation_code }}</b>
+    </div>
+
+    <div class="form-grid compact">
+      <label>
+        Check-in
+        <input type="date" [(ngModel)]="checkinDate" (ngModelChange)="onNightsChange()" />
+      </label>
+      <label>
+        Nights
+        <input type="number" min="1" max="14" [(ngModel)]="nights" (ngModelChange)="onNightsChange()" />
+      </label>
+      <label>
+        Check-out
+        <input type="date" [(ngModel)]="checkoutDate" disabled />
+      </label>
+      <button class="btn secondary" [disabled]="loading" (click)="searchHotels()">
+        {{ loading ? 'Searching…' : 'Search Hotels' }}
+      </button>
+    </div>
+
+    <div class="hotel-list" *ngIf="hotels.length; else noHotels">
+      <div
+        class="option-card"
+        *ngFor="let h of hotels"
+        [class.selected]="selectedHotel?.hotel_id === h.hotel_id"
+        (click)="selectHotel(h)"
+      >
+        <div class="option-main">
+          <div class="option-title">{{ h.name }} <span class="rating">★ {{ h.rating }}</span></div>
+          <div class="option-sub">{{ h.rooms_available }} rooms available</div>
+          <div class="option-tags">
+            <span class="tag" *ngFor="let a of h.amenities">{{ a }}</span>
+          </div>
+        </div>
+        <div class="option-price">
+          <div class="price">${{ h.price_per_night_usd }}<span class="per-night">/night</span></div>
+          <div class="radio-dot" [class.checked]="selectedHotel?.hotel_id === h.hotel_id"></div>
+        </div>
+      </div>
+    </div>
+    <ng-template #noHotels><p>No hotels available for this city/date range.</p></ng-template>
+
+    <button class="btn primary" [disabled]="!selectedHotel || loading" (click)="confirmHotelBooking()">
+      {{ loading ? 'Booking…' : 'Book this hotel' }}
+    </button>
+  </section>
+
+  <!-- STEP 4: Confirmation + email -->
+  <section class="card" *ngIf="step==='confirm' || step==='done'">
+    <h2>Trip Summary</h2>
+
+    <div class="summary-block" *ngIf="flightConfirmation">
+      <h3>✈️ Flight</h3>
+      <table class="summary-table">
+        <tr><td>Confirmation</td><td>{{ flightConfirmation.confirmation_code }}</td></tr>
+        <tr><td>Airline</td><td>{{ flightConfirmation.airline }}</td></tr>
+        <tr><td>Route</td><td>{{ flightConfirmation.origin }} → {{ flightConfirmation.destination }}</td></tr>
+        <tr><td>Date</td><td>{{ flightConfirmation.date }} ({{ flightConfirmation.departure_time }} - {{ flightConfirmation.arrival_time }})</td></tr>
+        <tr><td>Fare</td><td>${{ flightConfirmation.price_usd }}</td></tr>
+      </table>
+    </div>
+
+    <div class="summary-block" *ngIf="hotelConfirmation">
+      <h3>🏨 Hotel</h3>
+      <table class="summary-table">
+        <tr><td>Confirmation</td><td>{{ hotelConfirmation.confirmation_code }}</td></tr>
+        <tr><td>Hotel</td><td>{{ hotelConfirmation.hotel_name }}</td></tr>
+        <tr><td>Dates</td><td>{{ hotelConfirmation.checkin }} → {{ hotelConfirmation.checkout }} ({{ hotelConfirmation.nights }} nights)</td></tr>
+        <tr><td>Total</td><td>${{ hotelConfirmation.total_price_usd }}</td></tr>
+      </table>
+    </div>
+
+    <div class="total-row">Total trip cost: <b>${{ totalCost }}</b></div>
+
+    <div *ngIf="step==='confirm'">
+      <p>We'll send the full confirmation to <b>{{ email }}</b>.</p>
+      <button class="btn primary" [disabled]="emailStatus==='sending'" (click)="sendConfirmation()">
+        {{ emailStatus === 'sending' ? 'Sending…' : 'Send Confirmation Email' }}
+      </button>
+      <p class="error-inline" *ngIf="emailStatus==='error'">{{ emailError }}</p>
+    </div>
+
+    <div class="done-banner" *ngIf="step==='done'">
+      ✅ Confirmation email sent to <b>{{ email }}</b>!
+      <button class="btn secondary" (click)="startOver()">Book another trip</button>
+    </div>
+  </section>
+</div>

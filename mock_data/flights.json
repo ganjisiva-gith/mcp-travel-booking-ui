@@ -1,0 +1,57 @@
+[
+  {
+    "flight_id": "AI202",
+    "airline": "Air India",
+    "origin": "DEL",
+    "destination": "BOM",
+    "date": "2026-09-10",
+    "departure_time": "06:15",
+    "arrival_time": "08:20",
+    "price_usd": 85,
+    "seats_available": 12
+  },
+  {
+    "flight_id": "6E345",
+    "airline": "IndiGo",
+    "origin": "DEL",
+    "destination": "BOM",
+    "date": "2026-09-10",
+    "departure_time": "09:00",
+    "arrival_time": "11:05",
+    "price_usd": 72,
+    "seats_available": 24
+  },
+  {
+    "flight_id": "UK955",
+    "airline": "Vistara",
+    "origin": "DEL",
+    "destination": "BOM",
+    "date": "2026-09-10",
+    "departure_time": "18:30",
+    "arrival_time": "20:40",
+    "price_usd": 98,
+    "seats_available": 5
+  },
+  {
+    "flight_id": "AA100",
+    "airline": "American Airlines",
+    "origin": "JFK",
+    "destination": "LAX",
+    "date": "2026-09-15",
+    "departure_time": "07:00",
+    "arrival_time": "10:15",
+    "price_usd": 210,
+    "seats_available": 18
+  },
+  {
+    "flight_id": "DL220",
+    "airline": "Delta",
+    "origin": "JFK",
+    "destination": "LAX",
+    "date": "2026-09-15",
+    "departure_time": "13:45",
+    "arrival_time": "17:00",
+    "price_usd": 189,
+    "seats_available": 30
+  }
+]
